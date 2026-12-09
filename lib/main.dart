@@ -1275,11 +1275,20 @@ class _AkademikDurumSekmesiState extends State<AkademikDurumSekmesi> {
 
   Future<AkademikOzet> _akademikDurumGetir() async {
     final ogrenciId = aktifKullanici?.id ?? 0;
-    final url = Uri.parse('$baseUrl/Notlar/ogrenci/$ogrenciId');
+    final url = Uri.parse('$baseUrl/AkademikGecmis/ogrenci/$ogrenciId');
     final response =
         await http.get(url, headers: {"Accept": "*/*"}).timeout(const Duration(seconds: 10));
 
     if (response.statusCode == 200) {
+      if (response.body.trim().isEmpty) {
+        return AkademikOzet(
+          gno: '-',
+          tamamlananAkts: 0,
+          hedefAkts: 120,
+          alttanDersSayisi: 0,
+          dersler: const [],
+        );
+      }
       final dynamic veri = jsonDecode(response.body);
       return AkademikOzet.fromDynamic(veri);
     } else {
